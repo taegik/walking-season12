@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2027 걷기, 같이 만들어요 · 월별 미션 아이디어</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="brand-bar">
+        <span class="logo">상상인 걷기 프로젝트</span>
+        <span class="badge" id="periodBadge" hidden></span>
+      </div>
+      <p class="eyebrow">2027 · 4월부터 월별 미션으로</p>
+      <h1>2027 걷기,<br><span>같이 만들어요</span></h1>
+      <p class="hero-sub">6년간 이어 온 걷기 프로젝트가 올해는 <b>월별 미션</b>으로 바뀝니다.<br>어떤 달에 어떤 미션이 있으면 좋을지, 여러분의 아이디어를 들려 주세요.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#submit">아이디어 내러 가기</a>
+        <a class="btn ghost" href="#history">먼저 지난 걷기 보기</a>
+      </div>
+      <p class="hero-note">선택하고 한 줄만 써도 충분해요 · 이름은 적지 않아도 됩니다</p>
+    </div>
+  </header>
+
+  <nav class="subnav" aria-label="구역 이동">
+    <div class="container">
+      <a href="#history">지난 걷기</a>
+      <a href="#voices">이미 나온 의견</a>
+      <a href="#missions">2027 월별 미션</a>
+      <a href="#submit">아이디어 내기</a>
+      <a href="#wall">모인 아이디어</a>
+    </div>
+  </nav>
+
+  <div id="previewBanner" class="preview-banner" hidden>
+    미리보기 모드 · 지금 입력한 내용은 이 기기에만 저장되고 담당자에게 전달되지 않습니다.
+  </div>
+
+  <main class="container">
+    <!-- 1. 지난 걷기 -->
+    <section id="history" class="block">
+      <h2>1. 지난 걷기, 이만큼 걸었어요</h2>
+      <p class="lead">시즌1(2021)부터 시즌12(2026)까지의 기록입니다.</p>
+      <div class="kpis" id="kpis"></div>
+
+      <h3>시즌별 참여 인원</h3>
+      <div class="legend"><span><i class="dot staff"></i>임직원</span><span><i class="dot family"></i>가족·지인</span></div>
+      <div id="seasonBars" class="seasonbars"></div>
+      <p class="foot">막대 아래 글자는 운영 방식(팀·개인)이에요. 팀전과 개인전을 번갈아 운영해 왔습니다.</p>
+
+      <h3>스팟 이벤트 참여율 (%)</h3>
+      <div class="two-col">
+        <div><h4>쿠폰데이 · 늘 90%대</h4><div id="spotCoupon" class="minibars"></div></div>
+        <div><h4>패밀리데이 · 60%대</h4><div id="spotFamily" class="minibars"></div></div>
+      </div>
+      <p class="foot">시즌별 평균 참여율이에요. 시즌10부터는 신규 계열사 대상으로만 운영한 수치입니다.</p>
+    </section>
+
+    <!-- 2. 이미 나온 의견 -->
+    <section id="voices" class="block">
+      <h2>2. 설문에서 이미 나온 의견</h2>
+      <p class="lead">설문에 답해 주신 분들이 남긴 생각이에요. 어떤 점이 비슷하고, 무엇이 아직 비어 있는지 살펴보세요.</p>
+      <div class="legend"><span><i class="dot a"></i>통합앱 회고 설문 (320명)</span><span><i class="dot b"></i>시즌12 종료 설문 (65명)</span></div>
+      <div id="surveyBlocks" class="survey"></div>
+
+      <h3>지금까지 나온 아이디어</h3>
+      <p class="lead small">눌러 보면 아이디어 내기 칸에 자동으로 들어가요. 내 생각을 더해 주세요.</p>
+      <div id="seedChips" class="chips"></div>
+    </section>
+
+    <!-- 3. 2027 월별 미션 -->
+    <section id="missions" class="block">
+      <h2>3. 2027 월별 미션 <span class="tag-draft">확정 전</span></h2>
+      <p class="lead">4월부터 매달 하나의 미션에 도전합니다. 아래는 지금 검토 중인 초안이며, 여러분의 의견으로 바뀔 수 있어요.</p>
+      <div class="rules">
+        <span class="rule r-도전">도전</span> 나의 목표에 한 걸음 더
+        <span class="rule r-연결">연결</span> 사람과 사람을 잇는 걷기
+        <span class="rule r-존중">존중</span> 서로와 환경을 아끼는 걷기
+      </div>
+      <div id="missionGrid" class="mission-grid"></div>
+
+      <h3>추가로 검토 중인 아이디어 6가지</h3>
+      <p class="lead small">월 미션을 대체할 수 있는 후보들이에요. 마음에 드는 걸 알려 주세요.</p>
+      <div id="extraGrid" class="extra-grid"></div>
+    </section>
+
+    <!-- 4. 아이디어 내기 -->
+    <section id="submit" class="block">
+      <h2>4. 아이디어 내기</h2>
+      <p class="lead">고르고, 한 줄만 쓰면 끝! 1분이면 충분합니다.</p>
+      <div id="closedNotice" class="closed" hidden>아이디어 접수가 마감되었습니다. 많은 의견 감사합니다.</div>
+      <form id="ideaForm" class="form" novalidate>
+        <input type="text" name="hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+        <fieldset>
+          <legend>① 어느 달에 있으면 좋을까요? <em>필수</em></legend>
+          <div class="chips pick" id="monthPick" data-single="true"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>② 어떤 아이디어인가요?</legend>
+          <div class="chips pick" id="typePick" data-single="true"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>③ 어떤 마음에 가까운가요? <small>위닝룰즈</small></legend>
+          <div class="chips pick" id="rulePick" data-single="true"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>④ 어떻게 참여하면 좋을까요? <small>여러 개 선택 가능</small></legend>
+          <div class="chips pick" id="howPick"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>⑤ 아이디어를 한 줄로 알려 주세요 <em>필수</em></legend>
+          <input type="text" id="fTitle" name="title" maxlength="40" placeholder="예) 점심시간 10분 동료와 걷기 인증">
+          <div class="count"><span id="titleCount">0</span>/40</div>
+          <textarea id="fDesc" name="desc" rows="4" maxlength="300" placeholder="조금 더 설명해 주세요 (선택) · 왜 좋은지, 어떻게 하면 될지 편하게 써 주세요"></textarea>
+          <div class="count"><span id="descCount">0</span>/300</div>
+        </fieldset>
+
+        <fieldset>
+          <legend>⑥ 나는요 <em>소속 필수</em></legend>
+          <div class="row2">
+            <select id="fAff" name="affiliate"><option value="">소속 계열사 선택</option></select>
+            <input type="text" id="fName" name="name" maxlength="20" placeholder="이름 (선택)">
+          </div>
+          <label class="check"><input type="checkbox" id="fAnon"> 이름 없이 익명으로 낼게요</label>
+          <p class="foot">이름은 담당자만 확인하며, 화면에는 계열사와 성(姓)만 보여요. 익명을 선택하면 계열사만 표시됩니다.</p>
+        </fieldset>
+
+        <div id="formMsg" class="form-msg" role="status" aria-live="polite"></div>
+        <button type="submit" class="btn primary big" id="submitBtn">아이디어 보내기</button>
+      </form>
+    </section>
+
+    <!-- 5. 모인 아이디어 -->
+    <section id="wall" class="block">
+      <h2>5. 모인 아이디어</h2>
+      <p class="lead">동료들이 낸 아이디어예요. 마음에 드는 아이디어에 공감(👍)을 눌러 주세요.</p>
+      <div class="wall-tools">
+        <div class="chips filter" id="wallFilter"></div>
+        <div class="sort">
+          <button type="button" class="sortbtn active" data-sort="votes">공감순</button>
+          <button type="button" class="sortbtn" data-sort="new">최신순</button>
+        </div>
+      </div>
+      <div id="wallList" class="wall"></div>
+      <p class="foot" id="wallEmpty" hidden>아직 모인 아이디어가 없어요. 첫 번째 주인공이 되어 주세요!</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>상상인그룹 TEAM PR · EX파트 | 월별 미션은 확정 전 안이며, 의견을 반영해 다듬어 갑니다.</p>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="config.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
