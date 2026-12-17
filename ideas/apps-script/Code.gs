@@ -5,25 +5,24 @@
  *        setup() 을 한 번 실행하고 "웹 앱"으로 배포합니다. (자세한 순서는 ../README.md)
  *
  * 저장 위치(같은 시트 안):
- *   - "아이디어"   : 접수 내용 (이름·익명 여부 포함 → 담당자만 확인)
- *   - "공감기록"   : 공감(👍) 중복 방지용 기록
- * 화면(공개 페이지)에는 계열사와 성(姓)만 내려가며, 전체 이름은 내려가지 않습니다.
+ *   - "아이디어"   : 접수 내용 (미션 아이디어·보상 아이디어 구분 포함, 작성자 정보는 받지 않음)
+ *   - "공감기록"   : 공감(👍) 중복 방지용 기록 (브라우저별 임의 코드이며 개인 식별 정보 아님)
  * "아이디어" 시트의 상태 칸에 '숨김'을 적으면 공개 페이지에서 사라집니다. (채택 / 검토중 / 보류 등 자유롭게 메모 가능)
  */
 
 var SHEET_IDEAS = '아이디어';
 var SHEET_VOTES = '공감기록';
-var HEADERS = ['ID', '접수일시', '계열사', '이름', '익명', '월', '유형', '위닝룰', '참여방식', '제목', '설명', '공감수', '상태'];
-var COL = { ID: 1, TS: 2, AFF: 3, NAME: 4, ANON: 5, MONTH: 6, TYPE: 7, RULE: 8, HOW: 9, TITLE: 10, DESC: 11, VOTES: 12, STATUS: 13 };
+var HEADERS = ['ID', '접수일시', '구분', '월', '유형', '위닝룰', '참여방식·보상수단', '제목', '설명', '공감수', '상태'];
+var COL = { ID: 1, TS: 2, KIND: 3, MONTH: 4, TYPE: 5, RULE: 6, HOW: 7, TITLE: 8, DESC: 9, VOTES: 10, STATUS: 11 };
 
-var AFFILIATES = ['상상인', '상상인저축은행', '상상인플러스저축은행', '상상인증권', '상상인선박기계',
-  '상상인플러스', '상상인그룹', '시너지이노베이션', '엠아이텍', '바스노바', '메디카코리아', '뉴로바이오젠'];
-var MONTHS = ['4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월', '상시(연중)', '잘 모르겠어요'];
+var MONTHS = ['4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월', '상시(연중)', '잘 모르겠어요', '공통'];
 var TYPES = ['새로운 미션', '기존 월 미션 보완', '상시 이벤트'];
+var RW_MODES = ['달성자 전원 소액', '단계별 차등(초·중·고)', '추첨', '우수자·랭킹', '팀·그룹 함께', '잘 모르겠어요'];
 var RULES = ['도전', '연결', '존중', '잘 모르겠어요'];
 var HOWS = ['걸음수 연동', '인증샷', '후기·소감', '함께 걷기', '기부·나눔', '스탬프·퀴즈', '기타'];
+var RW_MEANS = ['현금', '배민 쿠폰', '채권', '걷기용품', '상품권·기프티콘', '시간 보상', '기부·나눔', '기타'];
 
-var MAX_TITLE = 40, MAX_DESC = 300, MAX_NAME = 20;
+var MAX_TITLE = 40, MAX_DESC = 300, MAX_ETC = 30;
 var DAILY_LIMIT_PER_VOTER = 10;   // 한 기기당 하루 접수 한도
 
 /** 처음 한 번만 실행: 시트와 머리글을 만듭니다. */
@@ -62,15 +61,26 @@ function doPost(e) {
 }
 
 function submit_(b) {
-  var title = clean_(b.title, MAX_TITLE), desc = clean_(b.desc, MAX_DESC), name = clean_(b.name, MAX_NAME);
-  if (title.length < 2) return { ok: false, error: '제목이 비어 있어요' };
-  if (AFFILIATES.indexOf(b.affiliate) < 0) return { ok: false, error: '계열사를 선택해 주세요' };
+  var title = clean_(b.title, MAX_TITLE), desc = clean_(b.desc, MAX_DESC);
+  if (title.replace(/^'/, '').length < 2) return { ok: false, error: '제목이 비어 있어요' };
+  var kind = b.kind === 'reward' ? '보상' : '미션';
   var month = MONTHS.indexOf(b.month) > -1 ? b.month : null;
   if (!month) return { ok: false, error: '월을 선택해 주세요' };
-  var type = TYPES.indexOf(b.type) > -1 ? b.type : TYPES[0];
-  var rule = RULES.indexOf(b.rule) > -1 ? b.rule : RULES[3];
-  var how = (Array.isArray(b.how) ? b.how : []).filter(function (h) { return HOWS.indexOf(h) > -1; });
-  var anon = !!b.anonymous;
+  var type, rule, how;
+  if (kind === '미션') {
+    type = TYPES.indexOf(b.type) > -1 ? b.type : TYPES[0];
+    rule = RULES.indexOf(b.rule) > -1 ? b.rule : RULES[3];
+    how = (Array.isArray(b.how) ? b.how : []).filter(function (h) { return HOWS.indexOf(h) > -1; });
+  } else {
+    type = RW_MODES.indexOf(b.type) > -1 ? b.type : RW_MODES[5];
+    rule = '';
+    how = (Array.isArray(b.how) ? b.how : []).map(function (h) {
+      h = String(h);
+      if (h.indexOf('기타: ') === 0) return '기타: ' + clean_(h.slice(4), MAX_ETC).replace(/^'/, '');
+      return RW_MEANS.indexOf(h) > -1 ? h : null;
+    }).filter(String);
+    if (!how.length) return { ok: false, error: '보상 수단을 골라 주세요' };
+  }
 
   // 한 기기당 하루 접수 한도 (간단한 도배 방지)
   var voter = String(b.voter || '').slice(0, 60);
@@ -85,7 +95,7 @@ function submit_(b) {
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_IDEAS);
   if (!sheet) return { ok: false, error: 'setup() 을 먼저 실행해 주세요' };
   var id = 'i' + new Date().getTime().toString(36) + Math.random().toString(36).slice(2, 5);
-  sheet.appendRow([id, new Date(), b.affiliate, anon ? '' : name, anon ? 'Y' : 'N', month, type, rule, how.join(', '), title, desc, 0, '']);
+  sheet.appendRow([id, new Date(), kind, month, type, rule, how.join(', '), title, desc, 0, '']);
   return { ok: true, id: id };
 }
 
@@ -111,14 +121,13 @@ function listIdeas_() {
   var out = [];
   rows.forEach(function (r) {
     if (!r[COL.ID - 1] || String(r[COL.STATUS - 1]).trim() === '숨김') return;
-    var anon = r[COL.ANON - 1] === 'Y', name = String(r[COL.NAME - 1] || '');
-    var author = r[COL.AFF - 1] + (anon || !name ? '' : ' ' + name.charAt(0) + '○○');   // 성(姓)만 공개
     out.push({
       id: r[COL.ID - 1], ts: new Date(r[COL.TS - 1]).getTime() || 0,
+      kind: r[COL.KIND - 1] === '보상' ? 'reward' : 'mission',
       month: r[COL.MONTH - 1], type: r[COL.TYPE - 1], rule: r[COL.RULE - 1],
       how: String(r[COL.HOW - 1] || '').split(', ').filter(String),
       title: String(r[COL.TITLE - 1]).replace(/^'/, ''), desc: String(r[COL.DESC - 1]).replace(/^'/, ''),
-      author: author, votes: Number(r[COL.VOTES - 1]) || 0
+      votes: Number(r[COL.VOTES - 1]) || 0
     });
   });
   return out;

@@ -19,12 +19,12 @@
       </div>
       <p class="eyebrow">2027 · 4월부터 월별 미션으로</p>
       <h1>2027 걷기,<br><span>같이 만들어요</span></h1>
-      <p class="hero-sub">6년간 이어 온 걷기 프로젝트가 올해는 <b>월별 미션</b>으로 바뀝니다.<br>어떤 달에 어떤 미션이 있으면 좋을지, 여러분의 아이디어를 들려 주세요.</p>
+      <p class="hero-sub">6년간 이어 온 걷기 프로젝트가 올해는 <b>월별 미션</b>으로 바뀝니다.<br>어떤 달에 어떤 미션이 있으면 좋을지, 어떤 보상이 좋을지 여러분의 아이디어를 들려 주세요.</p>
       <div class="hero-actions">
         <a class="btn primary" href="#submit">아이디어 내러 가기</a>
         <a class="btn ghost" href="#history">먼저 지난 걷기 보기</a>
       </div>
-      <p class="hero-note">선택하고 한 줄만 써도 충분해요 · 이름은 적지 않아도 됩니다</p>
+      <p class="hero-note">선택하고 한 줄만 써도 충분해요 · 이름·소속 입력 없이 바로 낼 수 있어요</p>
     </div>
   </header>
 
@@ -72,6 +72,15 @@
       <h3>지금까지 나온 아이디어</h3>
       <p class="lead small">눌러 보면 아이디어 내기 칸에 자동으로 들어가요. 내 생각을 더해 주세요.</p>
       <div id="seedChips" class="chips"></div>
+
+      <h3>기존 보상, 이렇게 해 왔어요</h3>
+      <p class="lead small">그동안 써 온 보상 수단과 지급 방식이에요. 아쉬웠던 점, 더 좋았던 점을 떠올려 보세요.</p>
+      <div id="rewardHist" class="reward-hist"></div>
+      <div id="rewardModes" class="modes"></div>
+
+      <h3>보상에 대해 이미 나온 의견</h3>
+      <p class="lead small">눌러 보면 ‘보상 아이디어’ 입력칸에 자동으로 들어가요.</p>
+      <div id="rewardSeedChips" class="chips"></div>
     </section>
 
     <!-- 3. 2027 월별 미션 -->
@@ -93,47 +102,57 @@
     <!-- 4. 아이디어 내기 -->
     <section id="submit" class="block">
       <h2>4. 아이디어 내기</h2>
-      <p class="lead">고르고, 한 줄만 쓰면 끝! 1분이면 충분합니다.</p>
+      <p class="lead">고르고, 한 줄만 쓰면 끝! 이름이나 소속은 적지 않아도 돼요.</p>
       <div id="closedNotice" class="closed" hidden>아이디어 접수가 마감되었습니다. 많은 의견 감사합니다.</div>
       <form id="ideaForm" class="form" novalidate>
         <input type="text" name="hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 
-        <fieldset>
-          <legend>① 어느 달에 있으면 좋을까요? <em>필수</em></legend>
-          <div class="chips pick" id="monthPick" data-single="true"></div>
-        </fieldset>
+        <div class="tabs" role="tablist" aria-label="아이디어 종류">
+          <button type="button" class="tab on" id="tabMission" role="tab" aria-selected="true" data-kind="mission">💡 미션 아이디어</button>
+          <button type="button" class="tab" id="tabReward" role="tab" aria-selected="false" data-kind="reward">🎁 보상 아이디어</button>
+        </div>
+
+        <div id="missionFields" class="fields">
+          <fieldset>
+            <legend>① 어느 달에 있으면 좋을까요? <em>필수</em></legend>
+            <div class="chips pick" id="monthPick"></div>
+          </fieldset>
+          <fieldset>
+            <legend>② 어떤 아이디어인가요?</legend>
+            <div class="chips pick" id="typePick"></div>
+          </fieldset>
+          <fieldset>
+            <legend>③ 어떤 마음에 가까운가요? <small>위닝룰즈</small></legend>
+            <div class="chips pick" id="rulePick"></div>
+          </fieldset>
+          <fieldset>
+            <legend>④ 어떻게 참여하면 좋을까요? <small>여러 개 선택 가능</small></legend>
+            <div class="chips pick" id="howPick"></div>
+          </fieldset>
+        </div>
+
+        <div id="rewardFields" class="fields" hidden>
+          <fieldset>
+            <legend>① 어떤 보상 수단이 좋을까요? <em>필수</em> <small>여러 개 선택 가능</small></legend>
+            <div class="chips pick" id="rwMeansPick"></div>
+            <input type="text" id="rwEtc" maxlength="30" placeholder="기타 보상은 어떤 건가요? 자유롭게 적어 주세요" hidden>
+          </fieldset>
+          <fieldset>
+            <legend>② 어떤 방식으로 주면 좋을까요?</legend>
+            <div class="chips pick" id="rwModePick"></div>
+          </fieldset>
+          <fieldset>
+            <legend>③ 어느 미션에 어울릴까요?</legend>
+            <div class="chips pick" id="rwMonthPick"></div>
+          </fieldset>
+        </div>
 
         <fieldset>
-          <legend>② 어떤 아이디어인가요?</legend>
-          <div class="chips pick" id="typePick" data-single="true"></div>
-        </fieldset>
-
-        <fieldset>
-          <legend>③ 어떤 마음에 가까운가요? <small>위닝룰즈</small></legend>
-          <div class="chips pick" id="rulePick" data-single="true"></div>
-        </fieldset>
-
-        <fieldset>
-          <legend>④ 어떻게 참여하면 좋을까요? <small>여러 개 선택 가능</small></legend>
-          <div class="chips pick" id="howPick"></div>
-        </fieldset>
-
-        <fieldset>
-          <legend>⑤ 아이디어를 한 줄로 알려 주세요 <em>필수</em></legend>
+          <legend><span id="titleLegend">⑤ 아이디어를 한 줄로 알려 주세요</span> <em>필수</em></legend>
           <input type="text" id="fTitle" name="title" maxlength="40" placeholder="예) 점심시간 10분 동료와 걷기 인증">
           <div class="count"><span id="titleCount">0</span>/40</div>
           <textarea id="fDesc" name="desc" rows="4" maxlength="300" placeholder="조금 더 설명해 주세요 (선택) · 왜 좋은지, 어떻게 하면 될지 편하게 써 주세요"></textarea>
           <div class="count"><span id="descCount">0</span>/300</div>
-        </fieldset>
-
-        <fieldset>
-          <legend>⑥ 나는요 <em>소속 필수</em></legend>
-          <div class="row2">
-            <select id="fAff" name="affiliate"><option value="">소속 계열사 선택</option></select>
-            <input type="text" id="fName" name="name" maxlength="20" placeholder="이름 (선택)">
-          </div>
-          <label class="check"><input type="checkbox" id="fAnon"> 이름 없이 익명으로 낼게요</label>
-          <p class="foot">이름은 담당자만 확인하며, 화면에는 계열사와 성(姓)만 보여요. 익명을 선택하면 계열사만 표시됩니다.</p>
         </fieldset>
 
         <div id="formMsg" class="form-msg" role="status" aria-live="polite"></div>
@@ -146,6 +165,7 @@
       <h2>5. 모인 아이디어</h2>
       <p class="lead">동료들이 낸 아이디어예요. 마음에 드는 아이디어에 공감(👍)을 눌러 주세요.</p>
       <div class="wall-tools">
+        <div class="chips filter" id="kindFilter"></div>
         <div class="chips filter" id="wallFilter"></div>
         <div class="sort">
           <button type="button" class="sortbtn active" data-sort="votes">공감순</button>

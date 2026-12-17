@@ -11,6 +11,9 @@
     { v: "잘 모르겠어요", h: "" }
   ];
   var HOWS = ["걸음수 연동","인증샷","후기·소감","함께 걷기","기부·나눔","스탬프·퀴즈","기타"];
+  var RW_MEANS = ["현금","배민 쿠폰","채권","걷기용품","상품권·기프티콘","시간 보상","기부·나눔","기타"];
+  var RW_MODES = ["달성자 전원 소액","단계별 차등(초·중·고)","추첨","우수자·랭킹","팀·그룹 함께","잘 모르겠어요"];
+  var RW_MONTHS = ["모든 미션 공통"].concat(MONTHS.slice(0, 9));
 
   /* ---------- helpers ---------- */
   function $(id){ return document.getElementById(id); }
@@ -49,9 +52,10 @@
     return fetch(url, opt).then(function(r){ clearTimeout(t); return r.json(); });
   }
   var SAMPLE = [
-    { id: "s1", month: "5월", type: "기존 월 미션 보완", rule: "연결", how: ["인증샷","함께 걷기"], title: "가족 인증샷에 반려동물도 인정해 주세요", desc: "(예시) 이렇게 한 줄 아이디어를 적어 주시면 돼요.", author: "예시", votes: 3, ts: 3, sample: true },
-    { id: "s2", month: "상시(연중)", type: "상시 이벤트", rule: "도전", how: ["걸음수 연동"], title: "비 오는 날 걸으면 추가 포인트", desc: "(예시) 설문에서 나온 의견을 참고한 예시입니다.", author: "예시", votes: 2, ts: 2, sample: true },
-    { id: "s3", month: "8월", type: "새로운 미션", rule: "존중", how: ["인증샷"], title: "퇴근길 한 정거장 먼저 내려 걷기", desc: "(예시)", author: "예시", votes: 1, ts: 1, sample: true }
+    { id: "s1", month: "5월", type: "기존 월 미션 보완", rule: "연결", how: ["인증샷","함께 걷기"], title: "가족 인증샷에 반려동물도 인정해 주세요", desc: "(예시) 이렇게 한 줄 아이디어를 적어 주시면 돼요.", kind: "mission", votes: 3, ts: 3, sample: true },
+    { id: "s2", month: "상시(연중)", type: "상시 이벤트", rule: "도전", how: ["걸음수 연동"], title: "비 오는 날 걸으면 추가 포인트", desc: "(예시) 설문에서 나온 의견을 참고한 예시입니다.", kind: "mission", votes: 2, ts: 2, sample: true },
+    { id: "s4", kind: "reward", month: "공통", type: "달성자 전원 소액", rule: "", how: ["상품권·기프티콘"], title: "달성하면 커피 쿠폰 한 장", desc: "(예시) 이런 식으로 보상 아이디어를 적어 주세요.", votes: 2, ts: 2.5, sample: true },
+    { id: "s3", month: "8월", type: "새로운 미션", rule: "존중", how: ["인증샷"], title: "퇴근길 한 정거장 먼저 내려 걷기", desc: "(예시)", kind: "mission", votes: 1, ts: 1, sample: true }
   ];
   var api = {
     list: function(){
@@ -70,8 +74,7 @@
     submit: function(p){
       if (!LIVE) {
         var mine = lsGet("walk27_preview", []);
-        mine.push({ id: "p" + Date.now(), month: p.month, type: p.type, rule: p.rule, how: p.how, title: p.title, desc: p.desc,
-          author: p.anonymous ? p.affiliate : (p.affiliate + " " + (p.name ? p.name.charAt(0) + "○○" : "")).trim(), votes: 0, ts: Date.now() });
+        mine.push({ id: "p" + Date.now(), kind: p.kind, month: p.month, type: p.type, rule: p.rule, how: p.how, title: p.title, desc: p.desc, votes: 0, ts: Date.now() });
         lsSet("walk27_preview", mine);
         return Promise.resolve({ ok: true });
       }
@@ -149,10 +152,30 @@
     var chips = $("seedChips");
     D.seeds.forEach(function(s){
       chips.appendChild(el("button", { type: "button", class: "chip seed", onclick: function(){
+        setKind("mission");
         var f = $("fTitle");
         if (!f.value.trim()) { f.value = s.t; updCount(); }
         toast("‘" + s.t + "’ 을(를) 아이디어 칸에 넣었어요");
         scrollTo("submit");
+      } }, [s.t, el("small", { text: s.src })]));
+    });
+  }
+
+  function renderRewards(){
+    var h = $("rewardHist");
+    D.rewards.forEach(function(r){
+      h.appendChild(el("div", { class: "rh" }, [el("b", { text: r.name }), el("div", { class: "u", text: r.use }), el("div", { class: "n", text: r.note })]));
+    });
+    var m = $("rewardModes");
+    D.rewardModes.forEach(function(r){
+      m.appendChild(el("div", { class: "md" }, [el("b", { text: r.t }), el("div", { class: "d", text: r.d }), el("div", { class: "s", text: r.s }), el("div", { class: "n", text: r.n })]));
+    });
+    var c = $("rewardSeedChips");
+    D.rewardSeeds.forEach(function(s){
+      c.appendChild(el("button", { type: "button", class: "chip seed", onclick: function(){
+        setKind("reward");
+        var f = $("fTitle"); if (!f.value.trim()) { f.value = s.t; updCount(); }
+        toast("‘" + s.t + "’ 을(를) 보상 아이디어 칸에 넣었어요"); scrollTo("submit");
       } }, [s.t, el("small", { text: s.src })]));
     });
   }
@@ -169,7 +192,7 @@
         el("div", { class: "nm", text: m.name }),
         el("div", { class: "ds", text: m.desc }),
         cnt ? el("div", { class: "count", text: "💡 모인 아이디어 " + cnt + "개" }) : null,
-        el("button", { type: "button", onclick: function(){ pick.month.set(key); pick.type.set("기존 월 미션 보완"); pick.rule.set(m.rule); toast(key + "에 제안해 볼까요?"); scrollTo("submit"); } }, ["이 달에 제안하기"])
+        el("button", { type: "button", onclick: function(){ setKind("mission"); pick.month.set(key); pick.type.set("기존 월 미션 보완"); pick.rule.set(m.rule); toast(key + "에 제안해 볼까요?"); scrollTo("submit"); } }, ["이 달에 제안하기"])
       ]));
     });
   }
@@ -182,7 +205,7 @@
         el("div", { class: "ds", text: x.desc }),
         el("span", { class: "how", text: "참여 방식 · " + x.how }),
         el("button", { type: "button", onclick: function(){
-          var f = $("fTitle"); if (!f.value.trim()) { f.value = x.name + " 좋아요"; updCount(); }
+          setKind("mission"); var f = $("fTitle"); if (!f.value.trim()) { f.value = x.name + " 좋아요"; updCount(); }
           pick.rule.set(x.rule); toast("‘" + x.name + "’ 에 의견을 남겨 보세요"); scrollTo("submit");
         } }, ["이거 좋아요 · 의견 남기기"])
       ]));
@@ -190,7 +213,7 @@
   }
 
   /* ---------- 4. form ---------- */
-  function Picker(id, opts, single, labelFn){
+  function Picker(id, opts, single, onChange){
     var root = $(id), sel = [];
     var btns = {};
     opts.forEach(function(o){
@@ -203,21 +226,33 @@
     function toggle(v){
       var i = sel.indexOf(v);
       if (single) sel = (i > -1) ? [] : [v]; else { if (i > -1) sel.splice(i, 1); else sel.push(v); }
-      paint();
+      paint(); if (onChange) onChange(sel.slice());
     }
-    return { get: function(){ return single ? (sel[0] || "") : sel.slice(); }, set: function(v){ sel = [v]; paint(); }, clear: function(){ sel = []; paint(); } };
+    return { get: function(){ return single ? (sel[0] || "") : sel.slice(); }, set: function(v){ sel = [v]; paint(); if (onChange) onChange([v]); }, clear: function(){ sel = []; paint(); if (onChange) onChange([]); } };
   }
   var pick = {};
+  var kind = "mission";
+  function setKind(k){
+    kind = k;
+    $("tabMission").classList.toggle("on", k === "mission"); $("tabReward").classList.toggle("on", k === "reward");
+    $("tabMission").setAttribute("aria-selected", k === "mission"); $("tabReward").setAttribute("aria-selected", k === "reward");
+    $("missionFields").hidden = k !== "mission"; $("rewardFields").hidden = k !== "reward";
+    $("titleLegend").textContent = k === "mission" ? "⑤ 아이디어를 한 줄로 알려 주세요" : "④ 보상 아이디어를 한 줄로 알려 주세요";
+    $("fTitle").placeholder = k === "mission" ? "예) 점심시간 10분 동료와 걷기 인증" : "예) 달성자 전원에게 커피 쿠폰 한 장";
+    msg("");
+  }
   function initForm(){
-    var sel = $("fAff");
-    CFG.affiliates.forEach(function(a){ sel.appendChild(el("option", { value: a, text: a })); });
     pick.month = Picker("monthPick", MONTHS, true);
     pick.type = Picker("typePick", TYPES, true);
     pick.rule = Picker("rulePick", RULES, true);
     pick.how = Picker("howPick", HOWS, false);
+    pick.rwMeans = Picker("rwMeansPick", RW_MEANS, false, function(sel){ $("rwEtc").hidden = sel.indexOf("기타") < 0; if ($("rwEtc").hidden) $("rwEtc").value = ""; });
+    pick.rwMode = Picker("rwModePick", RW_MODES, true);
+    pick.rwMonth = Picker("rwMonthPick", RW_MONTHS, true);
+    $("tabMission").addEventListener("click", function(){ setKind("mission"); });
+    $("tabReward").addEventListener("click", function(){ setKind("reward"); });
     $("fTitle").addEventListener("input", updCount);
     $("fDesc").addEventListener("input", updCount);
-    $("fAnon").addEventListener("change", function(){ $("fName").disabled = this.checked; if (this.checked) $("fName").value = ""; });
     $("ideaForm").addEventListener("submit", onSubmit);
     if (isClosed) { $("closedNotice").hidden = false; $("ideaForm").hidden = true; }
   }
@@ -228,20 +263,25 @@
     e.preventDefault();
     if ($("ideaForm").elements.hp.value) return;           // 봇 방지
     if (isClosed) return;
-    var p = {
-      month: pick.month.get(), type: pick.type.get() || "새로운 미션", rule: pick.rule.get() || "잘 모르겠어요", how: pick.how.get(),
-      title: $("fTitle").value.trim(), desc: $("fDesc").value.trim(),
-      affiliate: $("fAff").value, name: $("fName").value.trim(), anonymous: $("fAnon").checked
-    };
-    if (!p.month) return msg("① 어느 달에 있으면 좋을지 골라 주세요.", "err");
-    if (p.title.length < 2) return msg("⑤ 아이디어를 한 줄로 적어 주세요. (2자 이상)", "err");
-    if (!p.affiliate) return msg("⑥ 소속 계열사를 선택해 주세요.", "err");
-    if (p.anonymous) p.name = "";
+    var p = { kind: kind, title: $("fTitle").value.trim(), desc: $("fDesc").value.trim() };
+    if (kind === "mission") {
+      p.month = pick.month.get(); p.type = pick.type.get() || "새로운 미션"; p.rule = pick.rule.get() || "잘 모르겠어요"; p.how = pick.how.get();
+      if (!p.month) return msg("① 어느 달에 있으면 좋을지 골라 주세요.", "err");
+      if (p.title.length < 2) return msg("⑤ 아이디어를 한 줄로 적어 주세요. (2자 이상)", "err");
+    } else {
+      var means = pick.rwMeans.get(), etc = $("rwEtc").value.trim();
+      if (!means.length) return msg("① 보상 수단을 하나 이상 골라 주세요.", "err");
+      if (means.indexOf("기타") > -1 && !etc) return msg("기타 보상이 어떤 건지 적어 주세요.", "err");
+      p.how = means.map(function(m){ return m === "기타" ? "기타: " + etc : m; });
+      p.type = pick.rwMode.get() || "잘 모르겠어요";
+      var rm = pick.rwMonth.get(); p.month = (!rm || rm === "모든 미션 공통") ? "공통" : rm; p.rule = "";
+      if (p.title.length < 2) return msg("④ 보상 아이디어를 한 줄로 적어 주세요. (2자 이상)", "err");
+    }
     var btn = $("submitBtn"); btn.disabled = true; btn.textContent = "보내는 중…"; msg("");
     api.submit(p).then(function(r){
       if (!r || !r.ok) throw new Error((r && r.error) || "접수에 실패했어요");
       msg("아이디어가 접수되었어요. 고맙습니다! 🙌", "ok"); toast("아이디어가 접수되었어요 🙌");
-      ["fTitle","fDesc","fName"].forEach(function(i){ $(i).value = ""; }); $("fAnon").checked = false; $("fName").disabled = false;
+      ["fTitle","fDesc","rwEtc"].forEach(function(i){ $(i).value = ""; }); $("rwEtc").hidden = true;
       Object.keys(pick).forEach(function(k){ pick[k].clear(); }); updCount();
       return loadWall();
     }).catch(function(err){
@@ -250,15 +290,21 @@
   }
 
   /* ---------- 5. wall ---------- */
-  var ideas = [], filter = "전체", sortBy = "votes";
+  var ideas = [], filter = "전체", kindF = "전체", sortBy = "votes";
   function loadWall(){
     return api.list().then(function(list){ ideas = list; countByMonth(); renderWall(); renderMissions(); })
       .catch(function(){ $("wallList").innerHTML = ""; $("wallEmpty").hidden = false; $("wallEmpty").textContent = "아이디어를 불러오지 못했어요. 새로고침 해 주세요."; });
   }
-  function countByMonth(){ ideaCountByMonth = {}; ideas.forEach(function(i){ if (!i.sample) ideaCountByMonth[i.month] = (ideaCountByMonth[i.month] || 0) + 1; }); }
+  function countByMonth(){ ideaCountByMonth = {}; ideas.forEach(function(i){ if (!i.sample && i.kind !== "reward") ideaCountByMonth[i.month] = (ideaCountByMonth[i.month] || 0) + 1; }); }
   function initFilter(){
     var f = $("wallFilter");
-    ["전체"].concat(MONTHS.slice(0, 10)).forEach(function(m){
+    var kf = $("kindFilter");
+    ["전체","미션","보상"].forEach(function(k){
+      kf.appendChild(el("button", { type: "button", class: "chip" + (k === "전체" ? " on" : ""), onclick: function(){
+        kindF = k; Array.prototype.forEach.call(kf.children, function(c){ c.classList.toggle("on", c.textContent === k); }); renderWall();
+      } }, [k]));
+    });
+    ["전체"].concat(MONTHS.slice(0, 10), ["공통"]).forEach(function(m){
       var b = el("button", { type: "button", class: "chip" + (m === "전체" ? " on" : ""), onclick: function(){
         filter = m; Array.prototype.forEach.call(f.children, function(c){ c.classList.toggle("on", c.textContent === m); }); renderWall();
       } }, [m]);
@@ -273,18 +319,24 @@
     });
   }
   function renderWall(){
-    var list = ideas.filter(function(i){ return filter === "전체" || i.month === filter; });
+    var list = ideas.filter(function(i){
+      var isR = i.kind === "reward";
+      return (filter === "전체" || i.month === filter) && (kindF === "전체" || (kindF === "보상") === isR);
+    });
     list.sort(function(a, b){ return sortBy === "votes" ? ((b.votes - a.votes) || (b.ts - a.ts)) : (b.ts - a.ts); });
     var box = $("wallList"); box.innerHTML = "";
     $("wallEmpty").hidden = list.length > 0;
     if (!list.length) $("wallEmpty").textContent = "아직 모인 아이디어가 없어요. 첫 번째 주인공이 되어 주세요!";
     list.forEach(function(i){
       var on = voted.indexOf(i.id) > -1;
+      var isR = i.kind === "reward";
       var meta = el("div", { class: "meta" }, [
-        el("span", { class: "m", text: i.month }), i.rule && i.rule !== "잘 모르겠어요" ? el("span", { text: i.rule }) : null,
-        el("span", { text: i.type })
+        el("span", { class: "kind" + (isR ? " reward" : ""), text: isR ? "🎁 보상" : "💡 미션" }),
+        el("span", { class: "m", text: i.month === "공통" ? "모든 미션" : i.month })
       ]);
-      (i.how || []).forEach(function(h){ meta.appendChild(el("span", { text: h })); });
+      if (!isR && i.rule && i.rule !== "잘 모르겠어요") meta.appendChild(el("span", { text: i.rule }));
+      if (i.type && !(isR && i.type === "잘 모르겠어요")) meta.appendChild(el("span", { text: i.type }));
+      (i.how || []).forEach(function(h){ meta.appendChild(el("span", { class: isR ? "rw" : "", text: h })); });
       var like = el("button", { type: "button", class: "like" + (on ? " on" : ""), "aria-label": "공감" }, ["👍 " + (i.votes || 0)]);
       like.addEventListener("click", function(){
         if (voted.indexOf(i.id) > -1) return toast("이미 공감했어요");
@@ -297,7 +349,7 @@
       });
       box.appendChild(el("article", { class: "idea" }, [
         meta, el("h5", { text: i.title }), i.desc ? el("p", { text: i.desc }) : null,
-        el("div", { class: "bottom" }, [el("span", { class: "by", text: i.author || "" }), i.sample ? el("span", { class: "sample-tag", text: "예시" }) : like])
+        el("div", { class: "bottom" }, [el("span", { class: "by", text: "" }), i.sample ? el("span", { class: "sample-tag", text: "예시" }) : like])
       ]));
     });
   }
@@ -307,7 +359,7 @@
     document.title = CFG.pageTitle ? CFG.pageTitle + " · 월별 미션 아이디어" : document.title;
     if (CFG.periodText) { var pb = $("periodBadge"); pb.textContent = CFG.periodText + " 접수"; pb.hidden = false; }
     if (!LIVE) $("previewBanner").hidden = false;
-    renderHistory(); renderVoices(); renderExtras(); initForm(); initFilter(); renderMissions(); loadWall();
+    renderHistory(); renderVoices(); renderRewards(); renderExtras(); initForm(); initFilter(); renderMissions(); loadWall();
   }
   init();
 })();
