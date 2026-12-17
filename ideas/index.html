@@ -22,7 +22,7 @@
       <p class="hero-sub">6년간 이어 온 걷기 프로젝트가 올해는 <b>월별 미션</b>으로 바뀝니다.<br>어떤 달에 어떤 미션이 있으면 좋을지, 어떤 보상이 좋을지 여러분의 아이디어를 들려 주세요.</p>
       <div class="hero-actions">
         <a class="btn primary" href="#submit">아이디어 내러 가기</a>
-        <a class="btn ghost" href="#history">먼저 지난 걷기 보기</a>
+        <a class="btn ghost" href="#missions">2027 월별 미션 보기</a>
       </div>
       <p class="hero-note">선택하고 한 줄만 써도 충분해요 · 이름·소속 입력 없이 바로 낼 수 있어요</p>
     </div>
@@ -30,11 +30,11 @@
 
   <nav class="subnav" aria-label="구역 이동">
     <div class="container">
-      <a href="#history">지난 걷기</a>
-      <a href="#voices">이미 나온 의견</a>
       <a href="#missions">2027 월별 미션</a>
       <a href="#submit">아이디어 내기</a>
       <a href="#wall">모인 아이디어</a>
+      <a href="#history">지난 걷기</a>
+      <a href="#voices">설문·기존 보상</a>
     </div>
   </nav>
 
@@ -43,49 +43,9 @@
   </div>
 
   <main class="container">
-    <!-- 1. 지난 걷기 -->
-    <section id="history" class="block">
-      <h2>1. 지난 걷기, 이만큼 걸었어요</h2>
-      <p class="lead">시즌1(2021)부터 시즌12(2026)까지의 기록입니다.</p>
-      <div class="kpis" id="kpis"></div>
-
-      <h3>시즌별 참여 인원</h3>
-      <div class="legend"><span><i class="dot staff"></i>임직원</span><span><i class="dot family"></i>가족·지인</span></div>
-      <div id="seasonBars" class="seasonbars"></div>
-      <p class="foot">막대 아래 글자는 운영 방식(팀·개인)이에요. 팀전과 개인전을 번갈아 운영해 왔습니다.</p>
-
-      <h3>스팟 이벤트 참여율 (%)</h3>
-      <div class="two-col">
-        <div><h4>쿠폰데이 · 늘 90%대</h4><div id="spotCoupon" class="minibars"></div></div>
-        <div><h4>패밀리데이 · 60%대</h4><div id="spotFamily" class="minibars"></div></div>
-      </div>
-      <p class="foot">시즌별 평균 참여율이에요. 시즌10부터는 신규 계열사 대상으로만 운영한 수치입니다.</p>
-    </section>
-
-    <!-- 2. 이미 나온 의견 -->
-    <section id="voices" class="block">
-      <h2>2. 설문에서 이미 나온 의견</h2>
-      <p class="lead">설문에 답해 주신 분들이 남긴 생각이에요. 어떤 점이 비슷하고, 무엇이 아직 비어 있는지 살펴보세요.</p>
-      <div class="legend"><span><i class="dot a"></i>통합앱 회고 설문 (320명)</span><span><i class="dot b"></i>시즌12 종료 설문 (65명)</span></div>
-      <div id="surveyBlocks" class="survey"></div>
-
-      <h3>지금까지 나온 아이디어</h3>
-      <p class="lead small">눌러 보면 아이디어 내기 칸에 자동으로 들어가요. 내 생각을 더해 주세요.</p>
-      <div id="seedChips" class="chips"></div>
-
-      <h3>기존 보상, 이렇게 해 왔어요</h3>
-      <p class="lead small">그동안 써 온 보상 수단과 지급 방식이에요. 아쉬웠던 점, 더 좋았던 점을 떠올려 보세요.</p>
-      <div id="rewardHist" class="reward-hist"></div>
-      <div id="rewardModes" class="modes"></div>
-
-      <h3>보상에 대해 이미 나온 의견</h3>
-      <p class="lead small">눌러 보면 ‘보상 아이디어’ 입력칸에 자동으로 들어가요.</p>
-      <div id="rewardSeedChips" class="chips"></div>
-    </section>
-
     <!-- 3. 2027 월별 미션 -->
     <section id="missions" class="block">
-      <h2>3. 2027 월별 미션 <span class="tag-draft">확정 전</span></h2>
+      <h2>1. 2027 월별 미션 <span class="tag-draft">확정 전</span></h2>
       <p class="lead">4월부터 매달 하나의 미션에 도전합니다. 아래는 지금 검토 중인 초안이며, 여러분의 의견으로 바뀔 수 있어요.</p>
       <div class="rules">
         <span class="rule r-도전">도전</span> 나의 목표에 한 걸음 더
@@ -101,7 +61,7 @@
 
     <!-- 4. 아이디어 내기 -->
     <section id="submit" class="block">
-      <h2>4. 아이디어 내기</h2>
+      <h2>2. 아이디어 내기</h2>
       <p class="lead">고르고, 한 줄만 쓰면 끝! 이름이나 소속은 적지 않아도 돼요.</p>
       <div id="closedNotice" class="closed" hidden>아이디어 접수가 마감되었습니다. 많은 의견 감사합니다.</div>
       <form id="ideaForm" class="form" novalidate>
@@ -162,7 +122,7 @@
 
     <!-- 5. 모인 아이디어 -->
     <section id="wall" class="block">
-      <h2>5. 모인 아이디어</h2>
+      <h2>3. 모인 아이디어</h2>
       <p class="lead">동료들이 낸 아이디어예요. 마음에 드는 아이디어에 공감(👍)을 눌러 주세요.</p>
       <div class="wall-tools">
         <div class="chips filter" id="kindFilter"></div>
@@ -174,6 +134,48 @@
       </div>
       <div id="wallList" class="wall"></div>
       <p class="foot" id="wallEmpty" hidden>아직 모인 아이디어가 없어요. 첫 번째 주인공이 되어 주세요!</p>
+    </section>
+
+    <div class="ref-divider"><span>참고 자료</span><p>아이디어를 내기 전에 참고하고 싶을 때 둘러보세요.</p></div>
+
+    <!-- 1. 지난 걷기 -->
+    <section id="history" class="block">
+      <h2>참고 ① 지난 걷기, 이만큼 걸었어요</h2>
+      <p class="lead">시즌1(2021)부터 시즌12(2026)까지의 기록입니다.</p>
+      <div class="kpis" id="kpis"></div>
+
+      <h3>시즌별 참여 인원</h3>
+      <div class="legend"><span><i class="dot staff"></i>임직원</span><span><i class="dot family"></i>가족·지인</span></div>
+      <div id="seasonBars" class="seasonbars"></div>
+      <p class="foot">막대 아래 글자는 운영 방식(팀·개인)이에요. 팀전과 개인전을 번갈아 운영해 왔습니다.</p>
+
+      <h3>스팟 이벤트 참여율 (%)</h3>
+      <div class="two-col">
+        <div><h4>쿠폰데이 · 늘 90%대</h4><div id="spotCoupon" class="minibars"></div></div>
+        <div><h4>패밀리데이 · 60%대</h4><div id="spotFamily" class="minibars"></div></div>
+      </div>
+      <p class="foot">시즌별 평균 참여율이에요. 시즌10부터는 신규 계열사 대상으로만 운영한 수치입니다.</p>
+    </section>
+
+    <!-- 2. 이미 나온 의견 -->
+    <section id="voices" class="block">
+      <h2>참고 ② 설문에서 이미 나온 의견과 기존 보상</h2>
+      <p class="lead">설문에 답해 주신 분들이 남긴 생각이에요. 어떤 점이 비슷하고, 무엇이 아직 비어 있는지 살펴보세요.</p>
+      <div class="legend"><span><i class="dot a"></i>통합앱 회고 설문 (320명)</span><span><i class="dot b"></i>시즌12 종료 설문 (65명)</span></div>
+      <div id="surveyBlocks" class="survey"></div>
+
+      <h3>지금까지 나온 아이디어</h3>
+      <p class="lead small">눌러 보면 아이디어 내기 칸에 자동으로 들어가요. 내 생각을 더해 주세요.</p>
+      <div id="seedChips" class="chips"></div>
+
+      <h3>기존 보상, 이렇게 해 왔어요</h3>
+      <p class="lead small">그동안 써 온 보상 수단과 지급 방식이에요. 아쉬웠던 점, 더 좋았던 점을 떠올려 보세요.</p>
+      <div id="rewardHist" class="reward-hist"></div>
+      <div id="rewardModes" class="modes"></div>
+
+      <h3>보상에 대해 이미 나온 의견</h3>
+      <p class="lead small">눌러 보면 ‘보상 아이디어’ 입력칸에 자동으로 들어가요.</p>
+      <div id="rewardSeedChips" class="chips"></div>
     </section>
   </main>
 

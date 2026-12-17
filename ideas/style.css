@@ -196,3 +196,7 @@ textarea{margin-top:10px;resize:vertical}
 .idea .meta span.rw{background:#FCE7F3;color:#9D174D}
 .idea .meta .kind{background:var(--primary);color:#fff}
 .idea .meta .kind.reward{background:#EC4899}
+
+.ref-divider{margin-top:56px;padding-top:28px;border-top:2px dashed var(--border);text-align:center}
+.ref-divider span{display:inline-block;background:var(--navy);color:#fff;font-size:13px;font-weight:700;border-radius:99px;padding:4px 14px}
+.ref-divider p{font-size:13.5px;color:var(--muted);margin-top:8px}
